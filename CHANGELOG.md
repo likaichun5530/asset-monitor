@@ -1,4 +1,42 @@
+## 2.9.12 — 近一年最大回撤（App-only，已发布）
+
+- 新增默认隐藏的小卡片，兼容旧布局，复用长按编辑、排序、隐藏和隐私；原生限定，Web 仍为 2.9.5。
+- 按最新快照向前滚动365天、日期排序、窗口内先峰后谷，以最大百分比回撤对应金额展示；沿用总资产余额口径，非现金流调整净值。
+- TDD 新增计算/布局测试先失败后通过；相关21项通过；既有 homeCardEditing 24项中23通过，Logo alt 旧断言失败（HEAD 已为空，不属于本批）。Web/Capacitor/正式Gradle成功，签名与版本已核验，无嵌套APK。
+- 已发布 Android 2.9.12 / 211：Vercel dpl_7oxwecabHX32RNq2PGSjfWvkLGQC，READY / production；https://asset-monitor-745k7gvrw-li-kai-chun.vercel.app 。正式 APK https://asset.likaichun.cn/downloads/youshu-2.9.12.apk 。
+- 新旧域升级清单均返回211/2.9.12与各自host下载URL；双域APK分段完整实下载、拼接校验均为4,263,267字节、SHA-256 1d4cf8e809d70cfefcb1d901d776930ef874c3e05ae23063bfb660fa62a8a82c。清单no-store；新域首页200，匿名holdings401。
+- Playwright原生环境模拟：默认隐藏、长按编辑添加、刷新持久化、隐私隐藏、减号隐藏与重新添加入口通过；390×844/1440×1000截图视觉检查通过，标注演示数据非真实账户。工作区截图 youshu-maxdrawdown-mobile.png / youshu-maxdrawdown-desktop.png；浏览器即使存储启用也不显示新卡。未执行真机安装；模拟中App/Updater插件不可用属浏览器限制。
+- 网页保持原行为与Web版本2.9.5；为上传APK与更新清单创建生产部署，新功能限原生。保留既有未提交工作树，未commit/push，未写实盘或Sheets。
+
+
 # 发布记录
+
+## 2.9.11 — 新域名迁移与 Android 桥接升级（已发布）
+
+- 主域名 https://asset.likaichun.cn；腾讯云 DNSPod `asset` CNAME → `71b5a11ffab10f45.vercel-dns-017.com.`，记录 ID `2448316825`，TTL 600；Vercel 配置核验 misconfigured=false。未动 NAS/其他 DNS。
+- Android 2.9.11 / 210，包名 com.youshu.app，沿用正式签名；新包 API、升级清单、可信下载域名均为新域名。原生 ZIP 无嵌套 APK；Web 展示仍为 2.9.5，原有未提交 UI 改动保留。
+- APK 4,262,404 字节；SHA-256 `7605dc1fbe23256dc12a688d54b779b351e4104c150a7639077577868f2c108a`；新旧域名均实下载完整文件，哈希相同。APK：https://asset.likaichun.cn/downloads/youshu-2.9.11.apk 。
+- `/updates/android.json` 经 rewrite 复用 health 函数并按固定 host 白名单选择下载域名，确保旧版只信任旧 host 的更新器可升级；新版始终使用新 host。元数据实现 `api/_android-update.js`，静态参考 `public/updates/android-current.json` / `android-legacy.json`，后续发布须同步三处元数据，勿恢复同名静态 android.json（会抢占 rewrite）。
+- 最终部署 `dpl_CevSQxRhq7jaR1Q6wxDxBUhgJJC6` READY / production，https://asset-monitor-ai36mhtng-li-kai-chun.vercel.app 。新站 HTML/health 200；新旧升级清单 200、no-store；新旧匿名 holdings 401、/.env 404。既有签名匹配、aapt 版本核验通过，相关 19 项测试通过（18 项回归 + 1 项双域通道）。未真机安装；无 Sheets 写入、无快照测试、无认证放宽。
+- 已解决静态资源优先于 host rewrite 的兼容陷阱及 Hobby 12 函数限额（复用 health，未增加函数）。网络较慢，新域下载断点续传后完整 SHA-256 通过。为保留用户既有工作树，未 commit/push Git。
+
+
+## 2.9.10 — 账户健康度明细排版（App-only 已发布）
+
+- 使用 Capacitor.isNativePlatform() 隔离：原生按资产分组、规则逐行、两位小数；浏览器/PWA 保持原有组件与文案，Web 展示固定 2.9.5。评分引擎与金融数据未修改，已有收入/返回键改动完整保留。
+- 相关测试 18/18，通过版本检查、Web build、Capacitor sync、正式 Gradle release；隔离回归断言通过。App 2.9.10 / 209，包名 com.youshu.app，固定正式证书核验通过。未真机安装/视觉验收，未 commit/push。
+- APK：`public/downloads/youshu-2.9.10.apk`，4,262,420 字节，SHA-256 `faf4dcac66dfc0072ba2f7789ac2fdc61578dc8d081ded53ead69369e0f0ecae`。构建时排除原生 assets/public/downloads，ZIP 检查无嵌套 APK。
+- 最终部署 `dpl_9Rq2ByrshpRQSjycacdZspA8UNCR` READY / production，绑定 https://asset.kenny5530.asia；部署 URL https://asset-monitor-l98uc0wu5-li-kai-chun.vercel.app 。正式域名 HTML 200、在线清单 2.9.10 / 209、APK 实下载大小及 SHA-256 与本地一致。
+- 同批初次构建发现下载目录嵌入导致包膨胀，已移除打包目录内下载副本并重新构建、核验、覆盖发布；版本未再次升级。SDK 远程 manifest 代理 407 为非阻断警告，最终构建成功。
+
+
+## 2.9.9 — 收入 Android 系统返回（App 升级通道已发布）
+
+- 修复收入主页返回总览；月度明细先返回分类列表，监听随状态/卸载清理。录入弹窗优先逻辑保持不变。
+- 相关测试 49/49，通过版本检查、Web build、Capacitor sync、正式 Gradle release。App 2.9.9 / 208，网页固定展示 2.9.5。
+- 沿用固定正式签名；未真机安装验收、未真实财务写入、未 commit/push。
+- APK 4,261,796 字节；SHA-256 `745f5d17fa27d40701046b0aecdb6f7e592649d13a9632862056fbffcfa17d53`。部署 `dpl_4M4Fr2JidZBEaF699HBcojH723Ur` READY / production，绑定正式域名；HTML、清单和 APK 均 HTTP 200，清单 no-store，实下载大小/哈希/正式证书与本地一致。生产 URL：`https://asset-monitor-1dd7dhe2z-li-kai-chun.vercel.app`。
+
 
 ## 2.9.8 三项 UI 调整与同签名升级
 

@@ -5,6 +5,7 @@
     }
   },
   "rewrites": [
+    { "source": "/updates/android.json", "destination": "/api/health?resource=android-update" },
     { "source": "/api/income", "destination": "/api/history?resource=income" }
   ],
   "crons": [
@@ -21,7 +22,7 @@
       ]
     },
     {
-      "source": "/updates/android.json",
+      "source": "/updates/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store, max-age=0" },
         { "key": "Access-Control-Allow-Origin", "value": "https://localhost" }

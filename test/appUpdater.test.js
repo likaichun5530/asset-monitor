@@ -28,7 +28,7 @@ function createMemoryStorage() {
 const validManifest = {
   versionCode: 171,
   versionName: '2.6.15',
-  apkUrl: 'https://asset.kenny5530.asia/downloads/youshu-2.6.15.apk',
+  apkUrl: 'https://asset.likaichun.cn/downloads/youshu-2.6.15.apk',
   sha256: 'a'.repeat(64),
   size: 5_000_000,
 }
@@ -79,7 +79,7 @@ test('Android 原生升级器校验下载来源与 SHA-256 后才打开系统安
   const plugin = await readFile(new URL('../android/app/src/main/java/com/youshu/app/UpdaterPlugin.java', import.meta.url), 'utf8')
   const manifest = await readFile(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8')
   const activity = await readFile(new URL('../android/app/src/main/java/com/youshu/app/MainActivity.java', import.meta.url), 'utf8')
-  assert.match(plugin, /UPDATE_HOST = "asset\.kenny5530\.asia"/)
+  assert.match(plugin, /UPDATE_HOST = "asset\.likaichun\.cn"/)
   assert.match(plugin, /MessageDigest\.getInstance\("SHA-256"\)/)
   assert.match(plugin, /FileProvider\.getUriForFile/)
   assert.match(plugin, /Intent\.ACTION_INSTALL_PACKAGE/)
@@ -113,7 +113,7 @@ test('App 启动自动检查更新且关于页提供手动入口', async () => {
 
 test('Vercel 不缓存版本清单并长期缓存版本化 APK', async () => {
   const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'))
-  const manifestHeaders = vercel.headers.find(({ source }) => source === '/updates/android.json')?.headers || []
+  const manifestHeaders = vercel.headers.find(({ source }) => source === '/updates/(.*)')?.headers || []
   const apkHeaders = vercel.headers.find(({ source }) => source === '/downloads/(.*)\\.apk')?.headers || []
   assert.ok(manifestHeaders.some(({ key, value }) => key === 'Cache-Control' && value.includes('no-store')))
   assert.ok(manifestHeaders.some(({ key, value }) => key === 'Access-Control-Allow-Origin' && value === 'https://localhost'))

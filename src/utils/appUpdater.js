@@ -2,7 +2,7 @@ import { registerPlugin } from '@capacitor/core'
 
 export const APP_UPDATE_CHECK_EVENT = 'youshu-check-app-update'
 export const APP_UPDATE_AVAILABILITY_EVENT = 'youshu-app-update-availability'
-export const APP_UPDATE_MANIFEST_URL = 'https://asset.kenny5530.asia/updates/android.json'
+export const APP_UPDATE_MANIFEST_URL = 'https://asset.likaichun.cn/updates/android.json'
 export const PENDING_ANDROID_UPDATE_KEY = 'youshu-pending-android-update'
 export const AVAILABLE_ANDROID_UPDATE_KEY = 'youshu-available-android-update'
 export const PROMPTED_ANDROID_UPDATE_KEY = 'youshu-prompted-android-update'
@@ -65,7 +65,7 @@ export function installedUpdateNeedsReload({ installedVersionCode, installedVers
 export function validateUpdateManifest(manifest) {
   if (!manifest || !Number.isInteger(manifest.versionCode) || manifest.versionCode <= 0) return false
   if (!/^\d+\.\d+\.\d+$/.test(manifest.versionName || '')) return false
-  if (!/^https:\/\/asset\.kenny5530\.asia\/downloads\/[a-zA-Z0-9._-]+\.apk$/.test(manifest.apkUrl || '')) return false
+  if (!/^https:\/\/asset\.likaichun\.cn\/downloads\/[a-zA-Z0-9._-]+\.apk$/.test(manifest.apkUrl || '')) return false
   if (!/^[a-f0-9]{64}$/.test(manifest.sha256 || '')) return false
   return Number.isInteger(manifest.size) && manifest.size > 0
 }

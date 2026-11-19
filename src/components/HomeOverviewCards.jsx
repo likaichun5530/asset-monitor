@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { fetchTarget, getCachedTargetResult, TARGET_UPDATED_EVENT } from '../utils/dataStore.js'
 import { formatChange, formatPercent } from '../utils/format.js'
@@ -5,6 +6,7 @@ import { getActiveHoldings, holdingMarketValue } from '../utils/asset.js'
 import { getTargetAllocationStatus } from '../utils/targetAllocation.js'
 import { calculateHealthScore } from '../utils/healthScore.js'
 import AppDialog from './AppDialog.jsx'
+import { formatScoreIssue } from '../utils/healthScorePresentation.js'
 
 function polarPoint(radius, angle) {
   const radians = (angle * Math.PI) / 180
@@ -276,18 +278,58 @@ export function HealthCard({ refreshKey = 0, targetRefreshKey = 0, isRefreshing 
           <div className="font-num flex items-baseline text-gray-900 dark:text-gray-100"><span className="text-4xl font-semibold leading-none">{healthScore.score}</span><span className="ml-1 text-sm font-medium">分</span></div>
         </div>
 
-        <ScoreDetailRow title="大类资产配置" deduction={healthScore.majorDeduction} description={`${healthScore.majorIssueCount} 项超配或低配 · 超额偏离百分点合计 × 2 · 最多扣 50 分`} items={healthScore.majorIssues} />
-        <ScoreDetailRow title="小类资产配置" deduction={healthScore.detailDeduction} description={`${healthScore.detailIssueCount} 项超配或低配 · 类内超额偏离百分点 × 大类目标与实际占比的较大值 × 1.5 · 最多扣 30 分`} items={healthScore.detailIssues} />
-        <ScoreDetailRow title="IC 期货保证金" deduction={healthScore.marginDeduction} description={`${icFutureUsageRate === null ? '数据不完整' : `${icFutureUsageRate.toFixed(1)}% · ${icUsageText}`} · 14% 保证金率估算 · ≤70% 不扣分；70%～75%、75%～80%、80%～85%、85% 以上每个百分点分别扣 1/2/3/3 分，分段累加，最多扣 60 分`} />
+        {Capacitor.isNativePlatform() ? <>
+        <ScoreDetailRow title="大类资产配置" deduction={healthScore.majorDeduction} rules={[`${healthScore.majorIssueCount} 项超配或低配`, '扣分：超额偏离百分点合计 × 2', '本项最多扣 50 分']} items={healthScore.majorIssues} />
+        <ScoreDetailRow title="小类资产配置" deduction={healthScore.detailDeduction} rules={[`${healthScore.detailIssueCount} 项超配或低配`, '扣分：类内超额偏离百分点 × 大类目标与实际占比的较大值 × 1.5', '本项最多扣 30 分']} items={healthScore.detailIssues} />
+        <ScoreDetailRow title="IC 期货保证金" deduction={healthScore.marginDeduction} rules={[
+          icFutureUsageRate === null ? '当前使用率：数据不完整' : `当前使用率：${icFutureUsageRate.toFixed(2)}% · ${icUsageText}`,
+          '按 14% 保证金率估算',
+          '≤70%：不扣分',
+          '70%～75%：每个百分点扣 1 分',
+          '75%～80%：每个百分点扣 2 分',
+          '80%～85%：每个百分点扣 3 分',
+          '85% 以上：每个百分点扣 3 分',
+          '分段累加，本项最多扣 60 分',
+        ]} />
+
+        <section className="space-y-2 px-1 text-xs leading-5 text-gray-500 dark:text-gray-400" aria-label="通用评分规则">
+          <h4 className="font-medium">通用规则</h4>
+          <p>现金、期货、黄金不计细分评分；其他未设目标时不扣分、不提示缺失。</p>
+          <p>容忍幅度为目标占比的 40%，最低 0.5、最高 2 个百分点。</p>
+          <p>容忍区间内不扣分，仅超出部分连续扣分。</p>
+          <p>明细统一保留两位小数；各项按计算精度累计后四舍五入，总分为 5～100 的整数。</p>
+        </section>
+        </> : <>
+        <LegacyScoreDetailRow title="大类资产配置" deduction={healthScore.majorDeduction} description={`${healthScore.majorIssueCount} 项超配或低配 · 超额偏离百分点合计 × 2 · 最多扣 50 分`} items={healthScore.majorIssues} />
+        <LegacyScoreDetailRow title="小类资产配置" deduction={healthScore.detailDeduction} description={`${healthScore.detailIssueCount} 项超配或低配 · 类内超额偏离百分点 × 大类目标与实际占比的较大值 × 1.5 · 最多扣 30 分`} items={healthScore.detailIssues} />
+        <LegacyScoreDetailRow title="IC 期货保证金" deduction={healthScore.marginDeduction} description={`${icFutureUsageRate === null ? '数据不完整' : `${icFutureUsageRate.toFixed(1)}% · ${icUsageText}`} · 14% 保证金率估算 · ≤70% 不扣分；70%～75%、75%～80%、80%～85%、85% 以上每个百分点分别扣 1/2/3/3 分，分段累加，最多扣 60 分`} />
 
         <p className="px-1 text-xs leading-5 text-gray-400">现金、期货、黄金不计细分评分；其他未设目标时不扣分、不提示缺失。容忍幅度为目标占比的 40%，最低 0.5、最高 2 个百分点；区间内不扣分，超出部分连续扣分。各项按计算精度累计后四舍五入，总分为 5～100 的整数。</p>
+        </>}
       </div>
     </AppDialog>
     </>
   )
 }
 
-function ScoreDetailRow({ title, deduction, description, items = [] }) {
+export function ScoreDetailRow({ title, deduction, rules = [], items = [] }) {
+  return (
+    <section className="min-w-0 rounded-xl border border-gray-100 px-4 py-3.5 dark:border-gray-700">
+      <div className="flex items-center justify-between gap-3"><h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100">{title}</h4><span className={`font-num shrink-0 text-base font-semibold ${deduction > 0 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>{deduction > 0 ? `-${deduction.toFixed(2)} 分` : deduction < 0 ? `+${(-deduction).toFixed(2)} 分` : '不扣分'}</span></div>
+      <ul className="mt-2 space-y-1 text-xs leading-5 text-gray-500 dark:text-gray-400" aria-label={`${title}规则`}>{rules.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+      {items.length > 0 && <ul className="mt-3 space-y-2" aria-label={`${title}扣分明细`}>{items.map((text, index) => {
+        const issue = formatScoreIssue(text)
+        return <li key={`${issue.name}-${index}`} className="min-w-0 rounded-lg bg-gray-50 p-3 dark:bg-gray-700/35">
+          <h5 className="break-words text-xs font-semibold leading-5 text-gray-800 dark:text-gray-200">{issue.name}</h5>
+          <dl className="mt-2 space-y-1 text-xs leading-5">{issue.fields.map(([label, value]) => <div key={label} className="flex items-baseline justify-between gap-2"><dt className="shrink-0 text-gray-500 dark:text-gray-400">{label}</dt><dd className={`font-num text-right ${label === '扣分' ? 'font-medium text-red-500' : 'text-gray-700 dark:text-gray-300'}`}>{value}</dd></div>)}</dl>
+        </li>
+      })}</ul>}
+    </section>
+  )
+}
+
+
+export function LegacyScoreDetailRow({ title, deduction, description, items = [] }) {
   return (
     <section className="rounded-xl border border-gray-100 px-4 py-3.5 dark:border-gray-700">
       <div className="flex items-center justify-between gap-3"><h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100">{title}</h4><span className={`font-num text-base font-semibold ${deduction > 0 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>{deduction > 0 ? `-${Number(deduction.toFixed(2))} 分` : deduction < 0 ? `+${-deduction} 分` : '不扣分'}</span></div>

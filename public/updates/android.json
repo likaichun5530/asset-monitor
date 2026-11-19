@@ -1,8 +1,0 @@
-{
-  "versionCode": 207,
-  "versionName": "2.9.8",
-  "apkUrl": "https://asset.kenny5530.asia/downloads/youshu-2.9.8.apk",
-  "sha256": "faadb7fb99c97089e3bd9716db32407c2332fe19d3c65b06954b5249e24c49e1",
-  "size": 4261760,
-  "notes": "收入金额下显示更新日期，移除重复更新时间行。\n总览盈亏卡片下移8px；收入录入按钮与目标调整按钮共用边框样式。\n保留按账户隔离的持久缓存和后台刷新；沿用正式签名，可覆盖升级，无需卸载。"
-}

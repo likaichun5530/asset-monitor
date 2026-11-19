@@ -46,7 +46,7 @@ vercel deploy --prod --yes
 
 - `readyState` 为 `READY`；
 - `target` 为 `production`；
-- 正式域名已绑定 `https://asset.kenny5530.asia`。
+- 正式域名已绑定 `https://asset.likaichun.cn`（旧 `asset.kenny5530.asia` 保留升级/API兼容）。
 
 部署成功后只做一次轻量可用性检查：
 
@@ -55,6 +55,13 @@ curl -sS --retry 2 --retry-delay 1 -o /dev/null -w '%{http_code}\n' https://asse
 ```
 
 将部署 ID 写回 `CHANGELOG.md` 和 `PROJECT_STATUS.md`。授权或网络瞬时失败可直接重试，不升级第二次版本。不要为了“再确认一次”重复创建生产部署。
+
+## 双域升级兼容（2.9.11 起）
+
+- Android 构建用 `VITE_API_BASE=https://asset.likaichun.cn VITE_WEB_VERSION=2.9.5 npm run build`，Capacitor sync 后再正式签名构建；Web 部署保持同源 API（`--build-env VITE_API_BASE=`）。
+- 活动入口 `/updates/android.json` 不再是静态文件，rewrite 到 `/api/health?resource=android-update`，实现为 `api/_android-update.js`。旧 host 返回旧 host APK URL，新 host 返回新 host URL，才能兼容旧版严格域名校验。保留旧域名服务，不做全站强制跳转。
+- 升版时同步 `_android-update.js` 与 `public/updates/android-current.json`、`android-legacy.json` 中版本、哈希、大小、说明。不要新建 `public/updates/android.json`，静态文件会优先于 rewrite；不要新增独立公开函数，否则超过 Hobby 12 函数限额。
+- 回归：`node --test test/appUpdater.test.js test/domainMigration.test.js test/updateChannelCompatibility.test.js`；线上分别核验双域清单 no-store、各自 host 下载 URL、完整 APK SHA-256，以及匿名 holdings 401。此检查不写 Sheets，不触发快照。
 
 ## Git 规则
 

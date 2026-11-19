@@ -3,6 +3,7 @@ import { ResponsiveContainer, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, Cartes
 import { getApiJson, getCachedIncome, cacheIncome } from '../utils/api.js'
 import IncomeEntryDialog from '../components/IncomeEntryDialog.jsx'
 import TargetEditButton from '../components/TargetEditButton.jsx'
+import { NATIVE_BACK_EVENT } from '../utils/nativeBack.js'
 import { formatDateLong } from '../utils/format.js'
 import { incomeView, incomeSamePeriod, incomeMonthDetail, incomeCalendar } from '../../shared/income.js'
 import { TREND_MARGIN, TREND_X_AXIS, TREND_Y_AXIS, TREND_CARD_CLASS, toWanNum } from '../components/trendChartStyle.js'
@@ -18,6 +19,12 @@ export default function Income({ isLoggedIn, refreshKey = 0 }) {
  const [saved,setSaved]=useState(false)
  const [category,setCategory]=useState(null)
  const [samePeriod,setSamePeriod]=useState(false)
+ useEffect(()=>{
+  if(!category)return undefined
+  const handleBack=event=>{event.preventDefault();setCategory(null)}
+  window.addEventListener(NATIVE_BACK_EVENT,handleBack)
+  return()=>window.removeEventListener(NATIVE_BACK_EVENT,handleBack)
+ },[category])
  useEffect(()=>{
   let active=true
   if(!isLoggedIn){setData(null);setLoading(false);setEditing(false);return()=>{active=false}}

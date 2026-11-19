@@ -207,6 +207,28 @@ export function drawdownFromPeak() {
   }
 }
 
+// 以最新有效资产快照为截止日，滚动 365 天；沿用总资产余额口径（非现金流调整净值）。
+// 最大回撤按百分比选择，金额与百分比始终来自同一组先峰后谷。
+export function maxDrawdown1y(history = getHistory()) {
+  const rows = history.filter((row) => /^\d{4}-\d{2}-\d{2}$/.test(row?.date) && Number.isFinite(Date.parse(row.date)) && row.total !== null && row.total !== '' && Number.isFinite(Number(row.total)) && Number(row.total) >= 0)
+    .map((row) => ({ date: row.date, total: roundCurrency(row.total) }))
+    .sort((a, b) => a.date.localeCompare(b.date))
+  const cutoff = Date.parse(rows.at(-1)?.date) - 365 * 86400000
+  const window = rows.filter((row) => Date.parse(row.date) >= cutoff)
+  let peak = null
+  let result = { change: 0, changePct: 0, peakDate: null, troughDate: null }
+  for (const row of window) {
+    if (!peak || row.total > peak.total) peak = row
+    if (peak.total <= 0) continue
+    const change = roundCurrency(row.total - peak.total)
+    const changePct = change / peak.total * 100
+    if (change < -DRAWDOWN_NOISE_TOLERANCE && changePct < result.changePct) {
+      result = { change, changePct, peakDate: peak.date, troughDate: row.date }
+    }
+  }
+  return result
+}
+
 export function currentTotal() {
   return totalMarketValue()
 }

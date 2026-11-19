@@ -1,6 +1,7 @@
 import { useMemo, useState, useCallback, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import Sortable from 'sortablejs'
+import { Capacitor } from '@capacitor/core'
 import TrendChart from '../components/TrendChart.jsx'
 import AllocationChart from '../components/AllocationChart.jsx'
 import HoldingsOverview from '../components/HoldingsOverview.jsx'
@@ -10,7 +11,7 @@ import SubscriptionTicker from '../components/SubscriptionTicker.jsx'
 import { CurrencyCard, HealthCard, StatMini } from '../components/HomeOverviewCards.jsx'
 import {
   currentTotal, change7d, change30d, changeYtd, drawdownFromPeak,
-  changeToday, lastUpdateDate,
+  changeToday, lastUpdateDate, maxDrawdown1y,
 } from '../utils/asset.js'
 import { getPendingCount } from '../utils/dataStore.js'
 import { findBestCardOverlap, getCardInsertDirection, reorderCardIds } from '../utils/cardSort.js'
@@ -19,13 +20,13 @@ import { NATIVE_BACK_EVENT } from '../utils/nativeBack.js'
 const CARD_KEY = 'youshu-home-cards'
 const ORDER_KEY = 'youshu-home-order'
 const PRIVACY_KEY = 'youshu-home-values-hidden'
-const ALL_KEYS = ['change7d', 'change30d', 'changeYtd', 'drawdown', 'currency', 'health', 'trend', 'allocation', 'holdings', 'calendar']
-const STAT_KEYS = ['change7d', 'change30d', 'changeYtd', 'drawdown']
+const ALL_KEYS = ['change7d', 'change30d', 'changeYtd', 'drawdown', 'maxDrawdown1y', 'currency', 'health', 'trend', 'allocation', 'holdings', 'calendar']
+const STAT_KEYS = ['change7d', 'change30d', 'changeYtd', 'drawdown', 'maxDrawdown1y']
 const HALF_KEYS = ['currency', 'health']
 
 function defaultCardConfig() {
   const config = {}
-  ALL_KEYS.forEach((key) => { config[key] = key !== 'changeYtd' })
+  ALL_KEYS.forEach((key) => { config[key] = key !== 'changeYtd' && key !== 'maxDrawdown1y' })
   return config
 }
 
@@ -38,7 +39,7 @@ function readCardConfig() {
         const cfg = defaultCardConfig(); writeCardConfig(cfg); return cfg
       }
       const cfg = { ...parsed }
-      ALL_KEYS.forEach((k) => { if (cfg[k] === undefined) cfg[k] = k !== 'changeYtd' }); return cfg
+      ALL_KEYS.forEach((k) => { if (cfg[k] === undefined) cfg[k] = k !== 'changeYtd' && k !== 'maxDrawdown1y' }); return cfg
     }
   } catch {}
   return defaultCardConfig()
@@ -66,11 +67,13 @@ function readDesktopLayout() { return typeof window !== 'undefined' && window.ma
 
 const CARD_LABELS = {
   change7d: '近7日盈亏', change30d: '近1月盈亏', changeYtd: '今年盈亏',
-  drawdown: '较高点回撤', currency: '货币比例', health: '账户健康度',
+  drawdown: '较高点回撤', maxDrawdown1y: '近一年最大回撤', currency: '货币比例', health: '账户健康度',
   trend: '资产趋势图', allocation: '资产配置', holdings: '持仓概况', calendar: '收益日历',
 }
 
 export default function Home({ refreshKey, targetRefreshKey = 0, isRefreshing = false }) {
+  const isNativeApp = Capacitor.isNativePlatform()
+  const isAvailableCard = (key) => key !== 'maxDrawdown1y' || isNativeApp
   const [cardConfig, setCardConfig] = useState(readCardConfig)
   const [cardOrder, setCardOrder] = useState(readCardOrder)
   const [editMode, setEditMode] = useState(false)
@@ -91,6 +94,11 @@ export default function Home({ refreshKey, targetRefreshKey = 0, isRefreshing = 
   const ytd = useMemo(() => changeYtd(), [refreshKey])
   const dd = useMemo(() => drawdownFromPeak(), [refreshKey])
   const [settledDrawdown, setSettledDrawdown] = useState(dd)
+  const annualDrawdown = useMemo(() => maxDrawdown1y(), [refreshKey])
+  const [settledMaxDrawdown, setSettledMaxDrawdown] = useState(annualDrawdown)
+  useEffect(() => {
+    if (!isRefreshing) setSettledMaxDrawdown(annualDrawdown)
+  }, [annualDrawdown, isRefreshing])
   const updateDate = useMemo(() => lastUpdateDate(), [refreshKey])
   const pendingCount = useMemo(() => getPendingCount(), [refreshKey])
 
@@ -157,7 +165,7 @@ export default function Home({ refreshKey, targetRefreshKey = 0, isRefreshing = 
     })
   }
 
-  const visibleItems = useMemo(() => cardOrder.filter(k => cardConfig[k]), [cardOrder, cardConfig])
+  const visibleItems = useMemo(() => cardOrder.filter(k => cardConfig[k] && isAvailableCard(k)), [cardOrder, cardConfig, isNativeApp])
 
   useEffect(() => {
     if (!sortRef.current) return
@@ -256,10 +264,10 @@ export default function Home({ refreshKey, targetRefreshKey = 0, isRefreshing = 
         delete document.body.dataset.sortableDragging
         const visibleKeys = sortInstance.current?.toArray() || []
         setCardOrder((previous) => {
-          const expectedCount = previous.filter((key) => cardConfigRef.current[key] && (!isDesktopLayout || key !== 'trend')).length
+          const expectedCount = previous.filter((key) => isAvailableCard(key) && cardConfigRef.current[key] && (!isDesktopLayout || key !== 'trend')).length
           if (visibleKeys.length !== expectedCount) return previous
           let visibleIndex = 0
-          const result = previous.map((key) => cardConfigRef.current[key] && (!isDesktopLayout || key !== 'trend') ? visibleKeys[visibleIndex++] : key)
+          const result = previous.map((key) => isAvailableCard(key) && cardConfigRef.current[key] && (!isDesktopLayout || key !== 'trend') ? visibleKeys[visibleIndex++] : key)
           writeCardOrder(result)
           return result
         })
@@ -274,7 +282,7 @@ export default function Home({ refreshKey, targetRefreshKey = 0, isRefreshing = 
   }, [editMode, isDesktopLayout])
 
   function getStat(key) {
-    switch (key) { case 'change7d': return c7; case 'change30d': return c30; case 'changeYtd': return ytd; case 'drawdown': return settledDrawdown; default: return null }
+    switch (key) { case 'change7d': return c7; case 'change30d': return c30; case 'changeYtd': return ytd; case 'drawdown': return settledDrawdown; case 'maxDrawdown1y': return settledMaxDrawdown; default: return null }
   }
 
   function renderCard(key) {
@@ -375,7 +383,7 @@ export default function Home({ refreshKey, targetRefreshKey = 0, isRefreshing = 
 
       {editMode && (
         <div className="space-y-2">
-          {cardOrder.filter((k) => !cardConfig[k]).map((key) => (
+          {cardOrder.filter((k) => !cardConfig[k] && isAvailableCard(k)).map((key) => (
             <button key={key} onClick={() => toggleCard(key)}
               className="w-full py-8 rounded-lg border-2 border-dashed border-gray-300 text-gray-400 text-sm hover:border-brand-400 hover:text-brand-500 transition-colors"
             >+ 添加{CARD_LABELS[key] || key}</button>

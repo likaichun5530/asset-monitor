@@ -25,7 +25,7 @@ import java.util.Locale;
 
 @CapacitorPlugin(name = "Updater")
 public class UpdaterPlugin extends Plugin {
-    private static final String UPDATE_HOST = "asset.kenny5530.asia";
+    private static final String UPDATE_HOST = "asset.likaichun.cn";
 
     @PluginMethod
     public void getVersion(PluginCall call) {

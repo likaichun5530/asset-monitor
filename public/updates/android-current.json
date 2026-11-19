@@ -1,0 +1,8 @@
+{
+  "versionCode": 211,
+  "versionName": "2.9.12",
+  "apkUrl": "https://asset.likaichun.cn/downloads/youshu-2.9.12.apk",
+  "sha256": "1d4cf8e809d70cfefcb1d901d776930ef874c3e05ae23063bfb660fa62a8a82c",
+  "size": 4263267,
+  "notes": "新增近一年最大回撤盈亏小卡片；默认隐藏，长按首页编辑可添加、排序或隐藏；沿用金额隐私保护。"
+}
