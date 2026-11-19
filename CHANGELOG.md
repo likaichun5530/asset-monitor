@@ -11,6 +11,10 @@
 
 # 发布记录
 
+## 2.9.13 — 行情页每分钟刷新（本地待发布）
+
+- 行情页前台自动拉取由 5 分钟改为 1 分钟；独立期货页和 Apps Script 频率不变。
+
 ## 2.9.11 — 新域名迁移与 Android 桥接升级（已发布）
 
 - 主域名 https://asset.likaichun.cn；腾讯云 DNSPod `asset` CNAME → `71b5a11ffab10f45.vercel-dns-017.com.`，记录 ID `2448316825`，TTL 600；Vercel 配置核验 misconfigured=false。未动 NAS/其他 DNS。

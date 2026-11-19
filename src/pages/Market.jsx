@@ -64,7 +64,7 @@ export default function Market({ refreshKey = 0 }) {
     return () => window.removeEventListener(MARKET_UPDATED_EVENT, handleMarketUpdated)
   }, [])
 
-  useVisiblePolling(loadMarket, { refreshKey })
+  useVisiblePolling(loadMarket, { intervalMs: 60 * 1000, refreshKey })
 
   // 找中证500现货价格（Google Sheets 可能存为"中证500"或包含"中证500"的名称）
   const zz500Spot = useMemo(() => {
