@@ -1,8 +1,8 @@
-import { normalizeTargetRows } from '../../shared/targetCategories.js'
+import { normalizeTargetRows } from '../utils/targetApiCompatibility.js'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { assetColors } from '../data/holdings.js'
 import { formatCurrency, formatWan } from '../utils/format.js'
-import { fetchTarget, TARGET_UPDATED_EVENT } from '../utils/dataStore.js'
+import { fetchTarget, getCachedTargetResult, TARGET_UPDATED_EVENT } from '../utils/dataStore.js'
 import { getTargetAdjustmentAmount, getTargetAllocationStatus, getTargetAllowedRange, getTargetTrackPositions } from '../utils/targetAllocation.js'
 import TargetConfigDialog from '../components/TargetConfigDialog.jsx'
 import TargetDetailDialog from '../components/TargetDetailDialog.jsx'
@@ -39,7 +39,7 @@ export default function Target({ refreshKey = 0 }) {
     try { return JSON.parse(localStorage.getItem('asset-monitor:target') || 'null')?.targetConfig || [] } catch { return [] }
   })
   const [targetDetails, setTargetDetails] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('asset-monitor:target') || 'null')?.targetDetails || [] } catch { return [] }
+    try { return getCachedTargetResult()?.targetDetails || [] } catch { return [] }
   })
   const [showTargetEditor, setShowTargetEditor] = useState(false)
   const [detailCategory, setDetailCategory] = useState(null)

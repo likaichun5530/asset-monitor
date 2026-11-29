@@ -1,4 +1,5 @@
-import { normalizeTargetCategory, normalizeTargetRows } from '../../shared/targetCategories.js'
+import { needsTargetDetailRepair, normalizeApiCategory, normalizeTargetRows, repairTargetDetails } from './targetApiCompatibility.js'
+import { normalizeTargetCategory } from '../../shared/targetCategories.js'
 // 数据存储 — 通过 Vercel Function API 代理访问 Google Sheets
 //
 // 数据获取：
@@ -29,7 +30,7 @@ export function getCachedTargetResult() {
   return {
     target,
     targetConfig,
-    targetDetails: cached.targetDetails || targetDetailsFromConfig(targetConfig),
+    targetDetails: repairTargetDetails(cached.targetDetails || targetDetailsFromConfig(targetConfig), target, normalizeHoldings(readLocal(KEYS.holdings, null)?.holdings || [])),
     source: 'cache',
     syncedAt: cached.syncedAt,
   }
@@ -110,7 +111,7 @@ function normalizeHoldings(arr) {
   return arr.map((r, idx) => {
     const t = r.assetType || r.AssetType || '其他'
     return {
-      assetType: String(t).trim().toLowerCase() === 'stock' ? '股票' : normalizeTargetCategory(t),
+      assetType: String(t).trim().toLowerCase() === 'stock' ? '股票' : normalizeApiCategory(t),
       market: r.market || r.Market || '其他',
       account: r.account || r.Account || '未知',
       symbol: r.symbol || r.Symbol || '-',
@@ -121,7 +122,7 @@ function normalizeHoldings(arr) {
       marketValue: r.marketValue ?? r.MarketValue ?? null,
       marketValueCNY: r.marketValueCNY ?? r.MarketValueCNY ?? 0,
       marketValueExpression: r.marketValueExpression ?? null,
-      valuationMode: r.valuationMode || ((map[t] || t) === '期货' ? 'formula' : (r.symbol || r.Symbol) && (r.symbol || r.Symbol) !== '-' ? 'tracked' : 'amount'),
+      valuationMode: r.valuationMode || (normalizeApiCategory(t) === '期货' ? 'formula' : (r.symbol || r.Symbol) && (r.symbol || r.Symbol) !== '-' ? 'tracked' : 'amount'),
       rowNumber: r.rowNumber ?? null,
       rowVersion: r.rowVersion ?? null,
     }
@@ -260,7 +261,7 @@ export async function fetchTarget({ forceRefresh = false } = {}) {
       if (data.target?.length) {
         const target = normalizeTarget(data.target)
         const targetConfig = data.targetConfig || targetConfigFromRows(target)
-        const targetDetails = data.targetDetails || targetDetailsFromConfig(targetConfig)
+        const targetDetails = await resolveTargetDetails(data, target, targetConfig)
         writeLocal('asset-monitor:target', { target, targetConfig, targetDetails, syncedAt: data.syncedAt })
         return publishTargetResult({ target, targetConfig, targetDetails, source: 'online', syncedAt: data.syncedAt })
       }
@@ -292,7 +293,7 @@ export async function saveTargetConfig(targets) {
   })
   const target = normalizeTarget(data.target || [])
   const targetConfig = data.targetConfig || targetConfigFromRows(target)
-  const targetDetails = data.targetDetails || targetDetailsFromConfig(targetConfig)
+  const targetDetails = await resolveTargetDetails(data, target, targetConfig)
   writeLocal('asset-monitor:target', { target, targetConfig, targetDetails, syncedAt: data.syncedAt })
   return publishTargetResult({ target, targetConfig, targetDetails, source: 'online', syncedAt: data.syncedAt })
 }
@@ -307,7 +308,7 @@ export async function saveTargetStrategy(category, strategy) {
   })
   const target = normalizeTarget(data.target || [])
   const targetConfig = data.targetConfig || targetConfigFromRows(target)
-  const targetDetails = data.targetDetails || targetDetailsFromConfig(targetConfig)
+  const targetDetails = await resolveTargetDetails(data, target, targetConfig)
   writeLocal('asset-monitor:target', { target, targetConfig, targetDetails, syncedAt: data.syncedAt })
   return publishTargetResult({ target, targetConfig, targetDetails, source: 'online', syncedAt: data.syncedAt })
 }
@@ -322,9 +323,16 @@ export async function saveTargetDetailTargets(category, targets) {
   })
   const target = normalizeTarget(data.target || [])
   const targetConfig = data.targetConfig || targetConfigFromRows(target)
-  const targetDetails = data.targetDetails || targetDetailsFromConfig(targetConfig)
+  const targetDetails = await resolveTargetDetails(data, target, targetConfig)
   writeLocal('asset-monitor:target', { target, targetConfig, targetDetails, syncedAt: data.syncedAt })
   return publishTargetResult({ target, targetConfig, targetDetails, source: 'online', syncedAt: data.syncedAt })
+}
+
+async function resolveTargetDetails(data, target, config) {
+  const details = repairTargetDetails(data.targetDetails || targetDetailsFromConfig(config), target, [])
+  if (!details.some(detail => needsTargetDetailRepair(detail, target))) return details
+  const { holdings } = await fetchHoldings()
+  return repairTargetDetails(details, target, holdings)
 }
 
 function normalizeTarget(rows) {

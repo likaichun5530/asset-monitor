@@ -165,3 +165,23 @@ test('目标页合并旧 API 的持仓行和新版目标行', async () => {
   ])
   assert.deepEqual(rows.map(({ category, marketValue, currentRatio, targetRatio }) => [category, marketValue, currentRatio, targetRatio]), [['稳健', 100, .25, .3], ['加密', 300, .75, .7]])
 })
+
+test('旧生产 API 的加密持仓不会在目标页归零', async () => {
+  const { normalizeTargetRows } = await import('../src/utils/targetApiCompatibility.js')
+  const result = normalizeTargetRows([
+    { category: '虚拟币', marketValue: 320, currentRatio: .32, targetRatio: null },
+    { category: '加密', marketValue: 0, currentRatio: 0, targetRatio: .2 },
+  ])
+  assert.deepEqual(result.map(r => [r.category, r.marketValue, r.targetRatio]), [['加密', 320, .2]])
+})
+
+
+test('旧接口加密明细按持仓代码重算，保留细分目标和未匹配持仓', async () => {
+  const compat = await import('../src/utils/targetApiCompatibility.js')
+  const details = [{ category: '加密', allocation: { label: '加密', marketValue: 0, items: [{ name: 'BTC', targetRatio: .75, marketValue: 0 }] } }]
+  const rows = [{ category: '加密', marketValue: 320 }]
+  const holdings = [{ assetType: '虚拟币', symbol: 'BTC', marketValueCNY: 240 }, { assetType: '加密', symbol: 'ETH', marketValueCNY: 80 }]
+  const result = (compat.repairTargetDetails?.(details, rows, holdings) ?? details)[0].allocation
+  assert.equal(result.marketValue, 320)
+  assert.deepEqual(result.items.map(({ name, marketValue, currentRatio, targetRatio }) => [name, marketValue, currentRatio, targetRatio]), [['BTC', 240, .75, .75], ['其他', 80, .25, null]])
+})

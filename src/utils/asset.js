@@ -1,4 +1,4 @@
-import { normalizeTargetCategory } from '../../shared/targetCategories.js'
+import { normalizeApiCategory } from './targetApiCompatibility.js'
 // 资产计算工具
 // 实盘模式从 API / 本地缓存加载，演示模式使用内置 demo 数据。
 
@@ -20,7 +20,7 @@ function getCachedHoldings() {
     if (raw) {
       const parsed = JSON.parse(raw)
       if (parsed?.holdings?.length) {
-        return parsed.holdings.map((holding) => ({ ...holding, assetType: normalizeTargetCategory(holding.assetType) }))
+        return parsed.holdings.map((holding) => ({ ...holding, assetType: normalizeApiCategory(holding.assetType) }))
       }
     }
   } catch { /* ignore */ }
