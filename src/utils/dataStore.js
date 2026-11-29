@@ -1,3 +1,4 @@
+import { normalizeTargetCategory } from '../../shared/targetCategories.js'
 // 数据存储 — 通过 Vercel Function API 代理访问 Google Sheets
 //
 // 数据获取：
@@ -42,7 +43,7 @@ function publishTargetResult(result) {
 function targetConfigFromRows(rows = []) {
   return rows
     .filter((row) => !row.isTotal && Number.isFinite(Number(row.targetRatio)))
-    .map((row) => ({ category: ['债券', '债基'].includes(row.category) ? '基金' : row.category, targetPercent: Number(row.targetRatio) * 100 }))
+    .map((row) => ({ category: normalizeTargetCategory(row.category), targetPercent: Number(row.targetRatio) * 100 }))
 }
 
 function targetDetailsFromConfig(targetConfig = []) {
@@ -108,8 +109,8 @@ export async function fetchHoldings({ forceRefresh = false } = {}) {
 function normalizeHoldings(arr) {
   return arr.map((r, idx) => {
     let t = r.assetType || r.AssetType || '其他'
-    const map = { Stock: '股票', stock: '股票', Crypto: '虚拟币', crypto: '虚拟币', 虚拟币: '虚拟币', 数字货币: '虚拟币',
-      Gold: '黄金', gold: '黄金', Cash: '现金', cash: '现金', Bond: '基金', bond: '基金', 债券: '基金', 债基: '基金',
+    const map = { Stock: '股票', stock: '股票', Crypto: '加密', crypto: '加密', 加密: '加密', 虚拟币: '加密', 数字货币: '加密',
+      Gold: '黄金', gold: '黄金', Cash: '现金', cash: '现金', Stable: '稳健', stable: '稳健', 基金: '稳健', Bond: '稳健', bond: '稳健', 债券: '稳健', 债基: '稳健',
       Future: '期货', future: '期货' }
     return {
       assetType: map[t] || t,
@@ -330,7 +331,7 @@ export async function saveTargetDetailTargets(category, targets) {
 }
 
 function normalizeTarget(rows) {
-  return rows.map((row) => ['债券', '债基'].includes(row.category) ? { ...row, category: '基金' } : row)
+  return rows.map((row) => ({ ...row, category: normalizeTargetCategory(row.category) }))
 }
 
 function computeTargetLocal(holdings) {

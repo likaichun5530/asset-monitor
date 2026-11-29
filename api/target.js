@@ -1,3 +1,4 @@
+import { normalizeTargetCategory } from '../shared/targetCategories.js'
 // Vercel Function: GET /api/target
 import { batchUpdateRows, isConfigured, readSheet, updateRows } from './_google.js'
 import { requireAuth } from './_auth.js'
@@ -157,7 +158,7 @@ export default async function handler(req, res) {
         const strategyColumn = sheetColumnName(strategyColumnIndex)
         const matchingRows = (tResult.rawRows || [])
           .map((row, index) => ({ category: String(row?.[0] || '').trim(), rowNumber: index + 2 }))
-          .find((row) => row.category === category || (category === '基金' && ['债券', '债基', 'Bond', 'bond'].includes(row.category)))
+          .find((row) => normalizeTargetCategory(row.category) === category)
         if (!matchingRows) return json(res, 409, { error: `target 表 A 列中找不到${category}` })
         await updateRows('target', `${strategyColumn}${matchingRows.rowNumber}`, [[strategy]], { valueInputOption: 'RAW' })
       } else if (body.action === 'detail-targets') {
@@ -178,7 +179,7 @@ export default async function handler(req, res) {
 
         for (let index = 0; index < (tResult.rawRows || []).length; index += 1) {
           const rawCategory = String(tResult.rawRows[index]?.[0] || '').trim()
-          const category = ['债券', '债基', 'Bond', 'bond'].includes(rawCategory) ? '基金' : rawCategory
+          const category = normalizeTargetCategory(rawCategory)
           const item = configMap.get(category)
           if (!item) continue
           updates.push({ range: `B${index + 2}`, values: [[`${item.targetPercent}%`]] })

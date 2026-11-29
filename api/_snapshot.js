@@ -12,7 +12,7 @@ export function classifySnapshotCategories(row) {
   if (type === 'cash') {
     return ['cash']
   }
-  const category = { crypto: 'crypto', bond: 'bond', future: 'future', gold: 'gold' }[type]
+  const category = { crypto: 'crypto', bond: 'bond', stable: 'bond', future: 'future', gold: 'gold' }[type]
   return category ? [category] : []
 }
 

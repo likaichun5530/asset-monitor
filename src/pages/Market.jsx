@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react'
 import { useVisiblePolling } from '../hooks/useVisiblePolling.js'
 import { MARKET_UPDATED_EVENT, readMarketData, refreshMarketData } from '../utils/quoteData.js'
 
-const GROUP_ORDER = ['汇率', '虚拟币', 'A股', '境外', '期货']
+const GROUP_ORDER = ['汇率', '加密', 'A股', '境外', '期货']
 
 // 标的名 -> 图标映射
 function getNameIcon(name) {
@@ -75,7 +75,7 @@ export default function Market({ refreshKey = 0 }) {
   const groups = useMemo(() => {
     const map = new Map()
     for (const item of data) {
-      const g = item.group || '其他'
+      const g = ['虚拟币', '数字货币'].includes(item.group) ? '加密' : (item.group || '其他')
       if (!map.has(g)) map.set(g, [])
       map.get(g).push(item)
     }
@@ -104,7 +104,7 @@ export default function Market({ refreshKey = 0 }) {
             {group.items.map((item, idx) => {
               const isFutures = (item.name.includes('期货') || item.name.includes('IC')) && zz500Spot !== null && item.price != null
               const spread = isFutures ? zz500Spot - Number(item.price) : null
-              const icon = group.name === '虚拟币' ? null : getNameIcon(item.name)
+              const icon = group.name === '加密' ? null : getNameIcon(item.name)
               return (
                 <div key={idx}
                   className="market-quote-tile desktop-market-tile flex min-h-[88px] min-w-0 flex-col items-center justify-center border-b border-r border-gray-100 px-1.5 py-2 text-center dark:border-gray-700 sm:min-h-[128px] sm:items-start sm:p-5 sm:text-left"

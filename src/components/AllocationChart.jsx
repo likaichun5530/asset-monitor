@@ -10,10 +10,10 @@ const colorMap = {
   A股: assetColors.A股,
   港股: assetColors.港股,
   日股: assetColors.日股,
-  虚拟币: assetColors.虚拟币,
+  加密: assetColors.加密,
   黄金: assetColors.黄金,
   现金: assetColors.现金,
-  基金: assetColors.基金,
+  稳健: assetColors.稳健,
   期货: assetColors.期货,
   其他: '#14b8a6',
 }
@@ -24,10 +24,10 @@ const categoryRoutes = {
   A股: '/cn',
   港股: '/hk',
   日股: '/jp',
-  虚拟币: '/crypto',
+  加密: '/crypto',
   黄金: '/gold',
   现金: '/cash',
-  基金: '/bond',
+  稳健: '/bond',
   期货: '/future',
 }
 

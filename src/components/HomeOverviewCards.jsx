@@ -57,13 +57,13 @@ export function StatMini({ label, change, changePct, valuesHidden = false }) {
 export function CurrencyCard({ refreshKey = 0 }) {
   const holdings = useMemo(() => getActiveHoldings(), [refreshKey])
   const pieData = useMemo(() => {
-    const cryptoAmount = holdings.filter((holding) => holding.assetType === '虚拟币')
+    const cryptoAmount = holdings.filter((holding) => holding.assetType === '加密')
       .reduce((sum, holding) => sum + holdingMarketValue(holding), 0)
     let cnyAmount = 0
     let usdAmount = 0
     let hkdAmount = 0
     for (const holding of holdings) {
-      if (holding.assetType === '虚拟币') continue
+      if (holding.assetType === '加密') continue
       const value = holdingMarketValue(holding)
       if (holding.currency === 'CNY') cnyAmount += value
       else if (holding.currency === 'USD') usdAmount += value
@@ -73,7 +73,7 @@ export function CurrencyCard({ refreshKey = 0 }) {
       { name: '人民币', value: Math.round(cnyAmount), color: '#ef4444' },
       { name: '美元', value: Math.round(usdAmount), color: '#3b82f6' },
       { name: '港币', value: Math.round(hkdAmount), color: '#8b5cf6' },
-      { name: '虚拟币', value: Math.round(cryptoAmount), color: '#f97316' },
+      { name: '加密', value: Math.round(cryptoAmount), color: '#f97316' },
     ].filter((item) => item.value > 0).sort((a, b) => b.value - a.value)
     const total = items.reduce((sum, item) => sum + item.value, 0)
     return items.map((item) => ({ ...item, ratio: total ? (item.value / total) * 100 : 0 }))

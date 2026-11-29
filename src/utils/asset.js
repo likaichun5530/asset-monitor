@@ -19,9 +19,9 @@ function getCachedHoldings() {
     if (raw) {
       const parsed = JSON.parse(raw)
       if (parsed?.holdings?.length) {
-        return parsed.holdings.map((holding) => ['债券', '债基', 'Bond', 'bond'].includes(holding.assetType)
-          ? { ...holding, assetType: '基金' }
-          : holding)
+        return parsed.holdings.map((holding) => ['基金', 'Stable', 'stable', '债券', '债基', 'Bond', 'bond'].includes(holding.assetType)
+          ? { ...holding, assetType: '稳健' }
+          : ['虚拟币', 'Crypto', 'crypto', '数字货币'].includes(holding.assetType) ? { ...holding, assetType: '加密' } : holding)
       }
     }
   } catch { /* ignore */ }

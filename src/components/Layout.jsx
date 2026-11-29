@@ -17,8 +17,8 @@ const navItems = [
   { to: '/hk', label: '港股', icon: GlobeIcon, group: 'assets' },
   { to: '/jp', label: '日股', icon: SunIcon, group: 'assets' },
   { to: '/gold', label: '黄金', icon: GoldIcon, group: 'assets' },
-  { to: '/bond', label: '基金', icon: ShieldIcon, group: 'assets' },
-  { to: '/crypto', label: '虚拟币', icon: BitcoinIcon, group: 'assets' },
+  { to: '/bond', label: '稳健', icon: ShieldIcon, group: 'assets' },
+  { to: '/crypto', label: '加密', icon: BitcoinIcon, group: 'assets' },
   { to: '/future', label: '期货', icon: ZapIcon, group: 'assets' },
   { to: '/cash', label: '现金', icon: WalletIcon, group: 'assets' },
 ]
@@ -37,8 +37,8 @@ const pageTitles = {
   '/hk': '港股',
   '/jp': '日股',
   '/gold': '黄金',
-  '/bond': '基金',
-  '/crypto': '虚拟币',
+  '/bond': '稳健',
+  '/crypto': '加密',
   '/future': '期货',
   '/cash': '现金',
 }
@@ -83,8 +83,8 @@ const pageDescriptions = {
   '/hk': '港股持仓与走势',
   '/jp': '日股持仓与走势',
   '/gold': '黄金持仓与走势',
-  '/bond': '基金持仓与走势',
-  '/crypto': '虚拟币持仓与走势',
+  '/bond': '稳健持仓与走势',
+  '/crypto': '加密持仓与走势',
   '/future': '期货持仓、保证金与贴水',
   '/cash': '现金资产与币种分布',
 }

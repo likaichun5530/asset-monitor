@@ -1,3 +1,4 @@
+import { normalizeTargetCategory } from '../../shared/targetCategories.js'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { assetColors } from '../data/holdings.js'
 import { formatCurrency, formatWan } from '../utils/format.js'
@@ -14,9 +15,9 @@ const colorMap = {
   A股: assetColors.A股,
   港股: assetColors.港股,
   日股: assetColors.日股,
-  虚拟币: assetColors.虚拟币,
+  加密: assetColors.加密,
   黄金: assetColors.黄金,
-  基金: assetColors.基金,
+  稳健: assetColors.稳健,
   期货: assetColors.期货,
   现金: assetColors.现金,
 }
@@ -28,7 +29,7 @@ export default function Target({ refreshKey = 0 }) {
     // 优先读缓存，实现即时渲染
     try {
       const cached = JSON.parse(localStorage.getItem('asset-monitor:target') || 'null')
-      if (cached?.target?.length) return cached.target.map((row) => ['债券', '债基'].includes(row.category) ? { ...row, category: '基金' } : row)
+      if (cached?.target?.length) return cached.target.map((row) => ({ ...row, category: normalizeTargetCategory(row.category) }))
     } catch { /* ignore */ }
     return null
   })

@@ -64,9 +64,9 @@ npm run preview      # 预览已构建前端，不启动 API
 
 ## Google Sheets 结构
 
-- **Holdings**：表头为 `AssetType, Market, Account, Symbol, Name, Currency, Quantity, Price, MarketValue, MarketValueCNY`。存储类型包括 `Stock / Crypto / Gold / Cash / Bond / Future`，API 转换成中文显示类别；兼容旧基金名称。证券账户现金使用 `Stock + Market`，独立现金使用 `Cash`，基金使用 `Bond`。金额换算、编辑校验和表格公式分别见 `api/_holdings-schema.js`、`api/_holdings-formulas.js`。
-- **History**：A～L 列依次为日期、总额、美股、虚拟币、基金、期货、A股、黄金、日股、港股、现金、备注。快照按 AssetType / Market 分类；证券账户现金归属对应股票市场，Cash 只归入现金，总额累计一次。历史旧行不会自动重算。
-- **target**：A 列类别，B 列大类目标比例，C 列配置思路；从 D 列开始每三列一个细分组，前两列为名称 / 代码和目标比例。首次配置需预建表头和九类资产行：美股、A股、港股、日股、虚拟币、黄金、基金、期货、现金。大类合计必须为 100%，细分合计不能超过 100%。不要使用旧版“金额 / 实际占比 / 目标”初始化模板覆盖此结构。
+- **Holdings**：表头为 `AssetType, Market, Account, Symbol, Name, Currency, Quantity, Price, MarketValue, MarketValueCNY`。存储类型包括 `Stock / Crypto / Gold / Cash / Stable / Future`，API 转换成中文显示类别；兼容旧稳健名称。证券账户现金使用 `Stock + Market`，独立现金使用 `Cash`，稳健使用 `Bond`。金额换算、编辑校验和表格公式分别见 `api/_holdings-schema.js`、`api/_holdings-formulas.js`。
+- **History**：A～L 列依次为日期、总额、美股、加密、稳健、期货、A股、黄金、日股、港股、现金、备注。快照按 AssetType / Market 分类；证券账户现金归属对应股票市场，Cash 只归入现金，总额累计一次。历史旧行不会自动重算。
+- **target**：A 列类别，B 列大类目标比例，C 列配置思路；从 D 列开始每三列一个细分组，前两列为名称 / 代码和目标比例。首次配置需预建表头和九类资产行：美股、A股、港股、日股、加密、黄金、稳健、期货、现金。大类合计必须为 100%，细分合计不能超过 100%。不要使用旧版“金额 / 实际占比 / 目标”初始化模板覆盖此结构。
 - **Market**：A 列名称、B 列代码、C 列价格、F 列类别、G 列显示标识；行情页仅展示 G 列为 `y` 的条目，期货接口按名称和类别识别相关合约。
 - **SystemSettings**：`key | value | updatedAt | description`。保存 `auth.*`、`ai.rules`、`ai.models`；`appsScript.marketCode` 用于存放行情脚本文本，实际运行仍需放入 Google Apps Script 编辑器。旧 `AuthConfig` / `AIConfig` 只作读取回退，迁移后的保存写入新表。
 
