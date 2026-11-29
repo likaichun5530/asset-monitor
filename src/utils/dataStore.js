@@ -1,4 +1,4 @@
-import { normalizeTargetCategory } from '../../shared/targetCategories.js'
+import { normalizeTargetCategory, normalizeTargetRows } from '../../shared/targetCategories.js'
 // 数据存储 — 通过 Vercel Function API 代理访问 Google Sheets
 //
 // 数据获取：
@@ -108,12 +108,9 @@ export async function fetchHoldings({ forceRefresh = false } = {}) {
 
 function normalizeHoldings(arr) {
   return arr.map((r, idx) => {
-    let t = r.assetType || r.AssetType || '其他'
-    const map = { Stock: '股票', stock: '股票', Crypto: '加密', crypto: '加密', 加密: '加密', 虚拟币: '加密', 数字货币: '加密',
-      Gold: '黄金', gold: '黄金', Cash: '现金', cash: '现金', Stable: '稳健', stable: '稳健', 基金: '稳健', Bond: '稳健', bond: '稳健', 债券: '稳健', 债基: '稳健',
-      Future: '期货', future: '期货' }
+    const t = r.assetType || r.AssetType || '其他'
     return {
-      assetType: map[t] || t,
+      assetType: String(t).trim().toLowerCase() === 'stock' ? '股票' : normalizeTargetCategory(t),
       market: r.market || r.Market || '其他',
       account: r.account || r.Account || '未知',
       symbol: r.symbol || r.Symbol || '-',
@@ -331,7 +328,7 @@ export async function saveTargetDetailTargets(category, targets) {
 }
 
 function normalizeTarget(rows) {
-  return rows.map((row) => ({ ...row, category: normalizeTargetCategory(row.category) }))
+  return normalizeTargetRows(rows)
 }
 
 function computeTargetLocal(holdings) {

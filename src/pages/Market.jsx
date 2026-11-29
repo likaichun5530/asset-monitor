@@ -1,3 +1,4 @@
+import { normalizeTargetCategory } from '../../shared/targetCategories.js'
 import { useEffect, useState, useMemo, useCallback } from 'react'
 import { useVisiblePolling } from '../hooks/useVisiblePolling.js'
 import { MARKET_UPDATED_EVENT, readMarketData, refreshMarketData } from '../utils/quoteData.js'
@@ -75,7 +76,7 @@ export default function Market({ refreshKey = 0 }) {
   const groups = useMemo(() => {
     const map = new Map()
     for (const item of data) {
-      const g = ['虚拟币', '数字货币'].includes(item.group) ? '加密' : (item.group || '其他')
+      const g = normalizeTargetCategory(item.group) || '其他'
       if (!map.has(g)) map.set(g, [])
       map.get(g).push(item)
     }

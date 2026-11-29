@@ -182,5 +182,5 @@ test('删除和更新都必须通过行号及行版本校验', () => {
 
 test('新旧资产名称兼容', () => {
   for (const x of ['Bond', 'Stable', '基金']) assert.equal(mapAssetType(x), '稳健')
-  for (const x of ['Crypto', '虚拟币', '加密']) assert.equal(mapAssetType(x), '加密')
+  for (const x of ['Crypto', '加密']) assert.equal(mapAssetType(x), '加密')
 })

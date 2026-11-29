@@ -1,3 +1,4 @@
+import { normalizeTargetCategory } from '../shared/targetCategories.js'
 import { toNumber } from './_google.js'
 
 export const CATEGORY_CONFIG = {
@@ -40,12 +41,10 @@ export function assertHoldingsSchema(headers) {
 export function mapAssetType(type) {
   const value = String(type || '').trim().toLowerCase()
   if (value === 'stock' || value === '股票') return '股票'
-  if (value === 'crypto' || value === '加密' || value === '虚拟币' || value === '数字货币') return '加密'
   if (value === 'gold' || value === '黄金') return '黄金'
   if (value === 'cash' || value === '现金') return '现金'
-  if (value === 'stable' || value === 'bond' || value === '基金' || value === '债基' || value === '债券' || value === '稳健') return '稳健'
   if (value === 'future' || value === '期货') return '期货'
-  return type || '其他'
+  return normalizeTargetCategory(type) || '其他'
 }
 
 export function normalizeHolding(row, index, formulaRow) {

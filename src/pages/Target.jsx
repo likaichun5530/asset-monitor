@@ -1,4 +1,4 @@
-import { normalizeTargetCategory } from '../../shared/targetCategories.js'
+import { normalizeTargetRows } from '../../shared/targetCategories.js'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { assetColors } from '../data/holdings.js'
 import { formatCurrency, formatWan } from '../utils/format.js'
@@ -29,7 +29,7 @@ export default function Target({ refreshKey = 0 }) {
     // 优先读缓存，实现即时渲染
     try {
       const cached = JSON.parse(localStorage.getItem('asset-monitor:target') || 'null')
-      if (cached?.target?.length) return cached.target.map((row) => ({ ...row, category: normalizeTargetCategory(row.category) }))
+      if (cached?.target?.length) return normalizeTargetRows(cached.target)
     } catch { /* ignore */ }
     return null
   })

@@ -1,10 +1,4 @@
-const CATEGORY_BY_TYPE = {
-  Crypto: '加密', crypto: '加密', 加密: '加密', 虚拟币: '加密', 数字货币: '加密',
-  Gold: '黄金', gold: '黄金', 黄金: '黄金',
-  Cash: '现金', cash: '现金', 现金: '现金',
-  Stable: '稳健', stable: '稳健', 基金: '稳健', Bond: '稳健', bond: '稳健', 债券: '稳健', 债基: '稳健', 稳健: '稳健',
-  Future: '期货', future: '期货', 期货: '期货',
-}
+import { normalizeTargetCategory } from './targetCategories.js'
 
 const STOCK_CATEGORY_BY_MARKET = { US: '美股', CN: 'A股', HK: '港股', JP: '日股' }
 export const TARGET_ABSOLUTE_DEVIATION = 0.02
@@ -16,7 +10,7 @@ export function getHoldingCategory(assetType, market) {
   if (type.toLowerCase() === 'stock' || type === '股票') {
     return STOCK_CATEGORY_BY_MARKET[String(market || '').trim().toUpperCase()] || '股票'
   }
-  return CATEGORY_BY_TYPE[type] || CATEGORY_BY_TYPE[type.toLowerCase()] || type || '其他'
+  return normalizeTargetCategory(type) || '其他'
 }
 
 export function getHoldingMarketValueCNY(row) {

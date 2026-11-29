@@ -1,3 +1,4 @@
+import { normalizeTargetCategory } from '../../shared/targetCategories.js'
 // 资产计算工具
 // 实盘模式从 API / 本地缓存加载，演示模式使用内置 demo 数据。
 
@@ -19,9 +20,7 @@ function getCachedHoldings() {
     if (raw) {
       const parsed = JSON.parse(raw)
       if (parsed?.holdings?.length) {
-        return parsed.holdings.map((holding) => ['基金', 'Stable', 'stable', '债券', '债基', 'Bond', 'bond'].includes(holding.assetType)
-          ? { ...holding, assetType: '稳健' }
-          : ['虚拟币', 'Crypto', 'crypto', '数字货币'].includes(holding.assetType) ? { ...holding, assetType: '加密' } : holding)
+        return parsed.holdings.map((holding) => ({ ...holding, assetType: normalizeTargetCategory(holding.assetType) }))
       }
     }
   } catch { /* ignore */ }

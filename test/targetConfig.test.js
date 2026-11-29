@@ -154,3 +154,14 @@ test('目标页面提供统一弹窗编辑入口并通过现有 target 接口保
   assert.match(api, /\['GET', 'PUT'\]/)
   assert.match(api, /invalidateAiDataCache\('target'\)/)
 })
+
+test('目标页合并旧 API 的持仓行和新版目标行', async () => {
+  const { normalizeTargetRows } = await import('../shared/targetCategories.js')
+  const rows = normalizeTargetRows([
+    { category: 'Stable', marketValue: 100, currentRatio: .25, targetRatio: null },
+    { category: '稳健', marketValue: 0, currentRatio: 0, targetRatio: .3 },
+    { category: 'Crypto', marketValue: 300, currentRatio: .75, targetRatio: null },
+    { category: '加密', marketValue: 0, currentRatio: 0, targetRatio: .7 },
+  ])
+  assert.deepEqual(rows.map(({ category, marketValue, currentRatio, targetRatio }) => [category, marketValue, currentRatio, targetRatio]), [['稳健', 100, .25, .3], ['加密', 300, .75, .7]])
+})
